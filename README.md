@@ -2,6 +2,8 @@
 
 An Obsidian theme with Windows Fluent styling, floating island panels and a raised note page. It has matching dark and light modes.
 
+![Fluent Islands in dark mode](screenshot.png)
+
 ## Install
 
 Copy `theme.css` and `manifest.json` into `<your vault>/.obsidian/themes/Fluent Islands/`, then choose **Fluent Islands** under Settings > Appearance > Themes.
@@ -22,3 +24,7 @@ While the note page is on, **Page width** (950px by default) sets the width and 
 ## Plugin support
 
 Styled for Admonition, Nested Properties, Pretty Properties, Style Settings and Vault Pet (best with the pet's Auto theme). The theme hides its own file icons on rows where Iconize or Icon Palette adds one.
+
+## Licence
+
+[MIT](LICENSE)
