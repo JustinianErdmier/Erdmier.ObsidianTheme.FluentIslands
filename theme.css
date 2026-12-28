@@ -421,7 +421,9 @@ body:not(.is-mobile, .show-ribbon) .workspace {
   padding-inline-start: var(--fi-gap);
 }
 
-/* The hidden window frame gets a strip of its own above the islands. */
+/* The hidden window frame gets a strip of its own above the islands. The strip comes after the window
+   buttons in the document, so its drag area would override theirs: it has to stop short of them.
+   Obsidian's own allowance is a few pixels narrower than the buttons. */
 body.is-hidden-frameless:not(.is-fullscreen, .is-mobile) .workspace {
   padding-top: var(--fi-strip);
 }
@@ -429,7 +431,7 @@ body.is-hidden-frameless:not(.is-fullscreen, .is-mobile) .workspace {
 body.is-hidden-frameless:not(.is-fullscreen, .is-mobile) .workspace::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0 calc(var(--frame-right-space, 0px) + 8px) auto var(--frame-left-space, 0px);
   height: var(--fi-strip);
   -webkit-app-region: drag;
 }
@@ -592,7 +594,8 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-s
 
 /* ---------- Tabs ---------- */
 
-.workspace-tab-header-container .workspace-tab-header::before {
+.workspace-tab-header-container .workspace-tab-header::before,
+.workspace-tab-header-container .workspace-tab-header::after {
   display: none;
 }
 
@@ -623,21 +626,16 @@ body:not(.is-mobile) .workspace .mod-root .workspace-tab-header-container .works
 }
 
 /* The accent line: a share of the tab's width in the editor, short under sidebar icons. */
-.workspace-tab-header-container .workspace-tab-header.is-active::after,
-.workspace .mod-root .workspace-tab-header-container .workspace-tab-header.is-active::after {
+.workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner::before {
   content: "";
-  display: block;
   position: absolute;
   inset: auto 12% 0;
-  width: auto;
   height: 2px;
   border-radius: 2px;
   background-color: var(--interactive-accent);
-  box-shadow: none;
-  clip-path: none;
 }
 
-.mod-sidedock .workspace-tab-header-container .workspace-tab-header.is-active::after {
+.mod-sidedock .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner::before {
   inset: auto calc(50% - 8px) 0;
   height: 3px;
 }
@@ -706,9 +704,9 @@ body:not(.is-mobile) .mod-sidedock .workspace-tab-header-container .workspace-ta
   color: var(--text-normal);
 }
 
-/* File and folder icons, skipped where an icon plugin already added one. */
-body:not(.fi-no-file-icons) .nav-files-container .nav-folder-title:not(:has(.iconize-icon, .icon-palette-icon)) .nav-folder-title-content::before,
-body:not(.fi-no-file-icons) .nav-files-container .nav-file-title:not(:has(.iconize-icon, .icon-palette-icon)) .nav-file-title-content::before {
+/* File and folder icons. */
+body:not(.fi-no-file-icons) .nav-files-container .nav-folder-title .nav-folder-title-content::before,
+body:not(.fi-no-file-icons) .nav-files-container .nav-file-title .nav-file-title-content::before {
   content: "";
   display: inline-block;
   width: 16px;
@@ -720,13 +718,18 @@ body:not(.fi-no-file-icons) .nav-files-container .nav-file-title:not(:has(.iconi
   --fi-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5'/%3E%3C/svg%3E");
 }
 
-body:not(.fi-no-file-icons) .nav-files-container .nav-folder-title:not(:has(.iconize-icon, .icon-palette-icon)) .nav-folder-title-content::before {
+body:not(.fi-no-file-icons) .nav-files-container .nav-folder-title .nav-folder-title-content::before {
   background-color: var(--interactive-accent);
   --fi-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
 }
 
 body:not(.fi-no-file-icons) .nav-files-container .nav-file-title.is-active .nav-file-title-content::before {
   background-color: var(--interactive-accent);
+}
+
+/* Icon plugins put their icon right before the name, so the theme's own steps aside. */
+body:not(.fi-no-file-icons) .nav-files-container .tree-item-self > :is(.iconize-icon, .icon-palette-icon) ~ :is(.nav-folder-title-content, .nav-file-title-content)::before {
+  display: none;
 }
 
 .search-result-file-match {
@@ -815,20 +818,31 @@ body.theme-dark .cm-s-obsidian span.cm-highlight {
   padding: 8px 12px;
 }
 
-/* A header row with nothing in it shrinks to a thin strip. */
-.markdown-rendered thead:not(:has(th:not(:empty))) th {
+/* Empty header cells give up their height, so a header row with nothing in it shrinks to a thin strip. */
+.markdown-rendered thead th:empty {
   height: 6px;
-  padding: 0;
+  padding-block: 0;
   line-height: 0;
 }
 
-/* Live preview keeps a lone line break in empty cells. Each empty cell gives up its height,
-   so the row only shrinks when all of them are empty, and opens up while one is edited. */
-.markdown-source-view.mod-cm6 .cm-table-widget th:has(> .table-cell-wrapper > br:only-child),
-.markdown-source-view.mod-cm6 .cm-table-widget th > .table-cell-wrapper:has(> br:only-child) {
-  height: 6px;
-  min-height: 0;
-  padding: 0;
+/* Live preview keeps a lone line break in empty cells. The space above and below the text comes from
+   two margins that merge into one when nothing sits between them, so the row shrinks when every cell
+   is empty and opens up while one is edited. The negative margin takes back what is left over. */
+.markdown-source-view.mod-cm6 .cm-table-widget th {
+  padding-block: 0;
+}
+
+.markdown-source-view.mod-cm6 .cm-table-widget th > .table-cell-wrapper {
+  display: flow-root;
+  margin-block: -6px;
+  padding-block: 0;
+}
+
+.markdown-source-view.mod-cm6 .cm-table-widget th > .table-cell-wrapper::before,
+.markdown-source-view.mod-cm6 .cm-table-widget th > .table-cell-wrapper::after {
+  content: "";
+  display: block;
+  margin-block-start: 18px;
 }
 
 .markdown-source-view.mod-cm6 .cm-table-widget th > .table-cell-wrapper > br:only-child {
